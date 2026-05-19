@@ -29,7 +29,8 @@ async def trigger_background_join(
     job_id = str(uuid.uuid4())
 
     background_tasks.add_task(
-        perform_join
+    perform_join,
+    job_id
     )
 
     return {

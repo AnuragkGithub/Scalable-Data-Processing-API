@@ -1,10 +1,10 @@
 import csv
 import pandas as pd
+
 from app.logger_config import logger
 from app.config import (
     USERS_FILE,
     TRANSACTIONS_FILE,
-    OUTPUT_FILE,
     USER_CHUNK_SIZE,
     TRANSACTION_CHUNK_SIZE
 )
@@ -12,11 +12,21 @@ from app.config import (
 
 class JoinProcessor:
 
-    def __init__(self):
+    def __init__(self, job_id):
+
+        self.job_id = job_id
+
+        self.output_file = (
+            f"data/result_{job_id}.csv"
+        )
+
         self.user_lookup = {}
 
     def load_users(self):
-        logger.info("Loading users into memory-efficient lookup")
+
+        logger.info(
+            f"[{self.job_id}] Loading users into memory-efficient lookup"
+        )
 
         for chunk in pd.read_csv(
             USERS_FILE,
@@ -32,15 +42,17 @@ class JoinProcessor:
                 )
 
         logger.info(
-            f"Loaded {len(self.user_lookup)} users successfully"
+            f"[{self.job_id}] Loaded {len(self.user_lookup)} users successfully"
         )
 
     def process_transactions(self):
 
-        logger.info("Processing transactions started")
+        logger.info(
+            f"[{self.job_id}] Processing transactions started"
+        )
 
         with open(
-            OUTPUT_FILE,
+            self.output_file,
             mode="w",
             newline="",
             encoding="utf-8"
@@ -86,19 +98,27 @@ class JoinProcessor:
 
                 writer.writerows(output_rows)
 
-        logger.info("Transactions processing completed")
+        logger.info(
+            f"[{self.job_id}] Transactions processing completed"
+        )
 
     def execute_join(self):
 
-        logger.info("JOIN OPERATION STARTED")
+        logger.info(
+            f"[{self.job_id}] JOIN OPERATION STARTED"
+        )
 
         self.load_users()
 
         self.process_transactions()
 
-        logger.info("JOIN OPERATION COMPLETED")
+        logger.info(
+            f"[{self.job_id}] JOIN OPERATION COMPLETED"
+        )
 
 
-def perform_join():
-    processor = JoinProcessor()
+def perform_join(job_id):
+
+    processor = JoinProcessor(job_id)
+
     processor.execute_join()

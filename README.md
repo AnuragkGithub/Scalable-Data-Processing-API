@@ -1,94 +1,143 @@
 # Scalable Data Processing API
 
-## Overview
-This project demonstrates:
-
-1. Memory-efficient out-of-core INNER JOIN processing
-2. Non-blocking FastAPI backend architecture
-3. Background task execution
-4. Production-grade scalable design
-
-## Features
-- Chunk-based CSV processing
-- Low-memory streaming architecture
-- FastAPI asynchronous API
-- Background task execution
-- Celery + Redis scalable worker support
-- Structured logging
-- Job tracking
+Author: Anurag Karmakar
 
 ---
 
-## Project Structure
+# Overview
 
-```
-scalable_data_processing_api/
+This project implements a scalable backend system capable of processing very large CSV datasets under constrained memory conditions.
+
+The system performs an INNER JOIN between two large datasets:
+
+- users.csv (~500MB)
+- transactions.csv (~500MB)
+
+while simulating an execution environment restricted to 256MB RAM.
+
+To satisfy the assignment constraints, the implementation avoids loading entire datasets into memory and instead uses chunk-based streaming and asynchronous backend processing.
+
+The backend API is implemented using FastAPI and supports concurrent request handling through background task execution.
+
+---
+
+# Assignment Objectives
+
+The assignment was divided into two parts:
+
+## 1. Out-of-Core Data Join
+
+Implemented features:
+- Memory-efficient chunk processing
+- Streaming INNER JOIN
+- Incremental CSV writing
+- Selective column loading
+- Avoidance of full pandas.merge()
+
+## 2. Non-Blocking API
+
+Implemented features:
+- FastAPI backend API
+- Background asynchronous execution
+- Concurrent request handling
+- Structured logging
+- Two execution approaches:
+  - FastAPI BackgroundTasks
+  - Celery + Redis
+
+---
+
+# Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Backend language |
+| Pandas | Chunk-based CSV processing |
+| FastAPI | REST API framework |
+| Celery | Distributed task queue |
+| Redis | Message broker |
+| Logging | Monitoring and observability |
+
+---
+
+# Project Structure
+
+```text
+AnuragKarmakar_ScalableDataProcessingAPI/
 │
 ├── app/
 │   ├── main.py
 │   ├── join_processor.py
 │   ├── celery_worker.py
 │   ├── logger_config.py
-│   └── config.py
+│   ├── config.py
+│   └── duckdb_join.py
 │
 ├── data/
-│   ├── users.csv
-│   ├── transactions.csv
-│   └── result.csv
-│
 ├── logs/
-│   └── app.log
-│
+├── screenshots/
 ├── generate_data.py
 ├── requirements.txt
-└── README.md
-```
+├── README.md
+├── ARCHITECTURE.md
+└── .gitignore
 
----
-
-## Installation
-
-```bash
+How To Run The Project
+Step 1 — Install Dependencies
 pip install -r requirements.txt
-```
-
----
-
-## Generate Dataset
-
-```bash
+Step 2 — Generate Synthetic Dataset
 python generate_data.py
-```
 
----
+This creates:
 
-## Run FastAPI Server
+users.csv
+transactions.csv
 
-```bash
+inside the data folder.
+
+Step 3 — Start FastAPI Server
 uvicorn app.main:app --reload
-```
 
----
+The server starts at:
 
-## Trigger Join API
+http://127.0.0.1:8000
+Step 4 — Open Swagger Documentation
 
-```bash
+Open:
+
+http://127.0.0.1:8000/docs
+
+Swagger UI provides interactive API testing.
+
+Step 5 — Trigger Background JOIN
+
+Use endpoint:
+
 POST /trigger-join/background
-POST /trigger-join/celery
-```
 
----
+Expected response:
 
-## Start Redis
+{
+  "message": "Background join started",
+  "job_id": "uuid",
+  "approach": "FastAPI BackgroundTasks"
+}
+Step 6 — Verify Logs
 
-```bash
-redis-server
-```
+Logs are generated inside:
 
----
+logs/app.log
 
-## Start Celery Worker
+Example:
 
-```bash
-celery -A app.celery_worker worker --loglevel=info
-```
+[job_id] JOIN OPERATION STARTED
+[job_id] Loading users into memory-efficient lookup
+[job_id] Processing transactions started
+[job_id] JOIN OPERATION COMPLETED
+Step 7 — Verify Generated Output
+
+JOIN results are generated as:
+
+data/result_<job_id>.csv
+
+Each request creates a unique output file to support concurrent-safe execution.
