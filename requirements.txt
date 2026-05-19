@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+pandas
+celery
+redis
+python-multipart
+duckdb
